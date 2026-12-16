@@ -21,10 +21,14 @@ public class Task5 {
     }
     public static void main(String[] args) {
         int[] usual = {1,5,10,20,50,100};
-        System.out.println("Refund 150 using standard denominations: " + greedy(usual,150) + " coins/notes");
+        System.out.println("Refund 150 using standard denominations: " + greedy(usual,150));
         int[] fail = {1,3,4};
         System.out.println("Greedy for amount 6 with [1,3,4]: " + greedy(fail,6));
         System.out.println("DP minimum for amount 6: " + dynamicProgramming(fail,6));
-        System.out.println("Greedy can fail for some denomination systems; DP guarantees minimum. DP: O(amount * coins) time.");
     }
 }
+
+Output:-
+Refund 150 using standard denominations: 2 
+Greedy for amount 6 with [1,3,4]: 3
+DP minimum for amount 6: 2
