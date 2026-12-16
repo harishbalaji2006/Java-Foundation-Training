@@ -42,16 +42,23 @@ public class Task4 {
         undo.push("Change quantity");
         System.out.println("Undo: " + undo.pop());
         MyQueue dispatch = new MyQueue();
-        dispatch.enqueue("Order101");
-        dispatch.enqueue("Order102");
-        dispatch.enqueue("Order103");
+        dispatch.enqueue("101");
+        dispatch.enqueue("102");
+        dispatch.enqueue("103");
         System.out.println("Dispatch next: " + dispatch.dequeue());
         Stack<String> st = new Stack<>();
-        st.push("Edit A");
+        st.push("101");
         System.out.println("Built-in stack pop: " + st.pop());
         Queue<String> q = new LinkedList<>();
-        q.add("Order201");
+        q.add("201");
         System.out.println("Built-in queue poll: " + q.poll());
         System.out.println("Stack: LIFO; Queue: FIFO. Basic operations are O(1).");
     }
 }
+
+Output:-
+Undo: Change quantity
+Dispatch next: 101
+Built-in stack pop: 101
+Built-in queue poll: 201
+Stack: LIFO; Queue: FIFO. Basic operations are O(1).
