@@ -23,3 +23,8 @@ public class Task3 {
         System.out.println("Average time: O(n); extra space: O(n).");
     }
 }
+
+Output:-
+Duplicate order: 11|500|10:01
+Duplicate order: 12|300|10:02
+Average time: O(n); extra space: O(n).
