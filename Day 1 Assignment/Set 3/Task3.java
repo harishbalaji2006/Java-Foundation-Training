@@ -37,3 +37,9 @@ public class Task3 {
         System.out.println("A list scan for every booking can take O(n^2) overall.");
     }
 }
+
+Output:-
+Double booking: 101|09:00
+Double booking: 102|09:00
+HashSet lookup/insert is O(1) average; space is O(n).
+A list scan for every booking can take O(n^2) overall.
