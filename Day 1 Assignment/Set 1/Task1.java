@@ -29,3 +29,9 @@ public class Task1 {
 Output:-
 Linear search index: 4
 Binary search index: 6
+
+/*
+For 50000 records,
+Linear search runs for 50000 times which results in higher complexity. Time Complexity : O(n)
+Binary search uses a O(log n) time complexity which results the run time of atmost 16.
+*/
