@@ -40,3 +40,9 @@ public class Task4 {
         System.out.println("Queue is FIFO; stack is LIFO. Enqueue/dequeue and push/pop are O(1).");
     }
 }
+
+
+Output:-
+Next transaction for review: 101
+Reverse last adjustment amount: 75
+Queue is FIFO; stack is LIFO. Enqueue/dequeue and push/pop are O(1).
