@@ -32,3 +32,8 @@ public class Task5 {
         System.out.println("Both take O(n) time; divide-and-conquer uses O(log n) recursion stack.");
     }
 }
+
+Output:-
+Divide-and-conquer min: 100, max: 900
+Brute-force min: 100, max: 900
+Both take O(n) time; divide-and-conquer uses O(log n) recursion stack.
