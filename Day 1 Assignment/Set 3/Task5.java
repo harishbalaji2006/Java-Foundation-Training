@@ -67,3 +67,9 @@ public class Task5 {
         System.out.println("This DP solution is O(n^2); sorting adds O(n log n).");
     }
 }
+
+Output:-
+Maximum appointments using DP: 5
+Maximum appointments using greedy: 5
+For maximizing the count of non-overlapping appointments, earliest-finish greedy is optimal.
+This DP solution is O(n^2); sorting adds O(n log n).
