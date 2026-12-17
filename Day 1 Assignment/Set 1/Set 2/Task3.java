@@ -39,3 +39,9 @@ public class Task3 {
         System.out.println("Average processing is O(n) when each signature has a small number of timestamps; space is O(n).");
     }
 }
+
+Output:-
+Duplicate value with timestamp less than 60: A1|500|ShopX
+Duplicate value with timestamp less than 60: A3|700|ShopZ
+HashMap groups matching account, amount and merchant; timestamps are checked within 60 seconds.
+Average processing is O(n) when each signature has a small number of timestamps; space is O(n).
