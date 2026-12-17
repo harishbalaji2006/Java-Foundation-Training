@@ -42,3 +42,8 @@ public class Task4 {
         System.out.println("Queue follows FIFO; stack follows LIFO. Operations take O(1) time.");
     }
 }
+
+Output:-
+Next walk-in token: 301
+Most recently viewed patient: 503
+Queue follows FIFO; stack follows LIFO. Operations take O(1) time.
