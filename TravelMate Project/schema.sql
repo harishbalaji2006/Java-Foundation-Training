@@ -520,5 +520,3 @@ insert into payment (paymentid, bookingid, amountpaid, paymentdate, method) valu
 (198,198,2200.00,'2027-01-19','Debit Card'),
 (199,199,7200.00,'2027-01-20','Net Banking'),
 (200,200,11400.00,'2027-01-21','Wallet');
-
-order by p.paymentid;
