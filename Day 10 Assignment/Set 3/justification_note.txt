@@ -1,0 +1,145 @@
+Set 3 – Hospital Bed Capacity Control
+Justification note and MySQL trigger limitations
+================================================
+
+1. How the capacity rule works
+The wards table stores capacity and occupied_beds. The BEFORE INSERT trigger
+checks availability by running a conditional UPDATE:
+  occupied_beds = occupied_beds + 1
+  where ward_id = NEW.ward_id and occupied_beds < capacity
+
+If no ward row is updated, the trigger raises SQLSTATE '45000' with a
+meaningful message. Updating the ward row also obtains an InnoDB row lock,
+which is safer under concurrent admissions than simply selecting COUNT(*)
+and then inserting. If the admission insert later fails, InnoDB rolls back
+the trigger's ward counter update as part of the same statement.
+
+The BEFORE UPDATE trigger also maintains occupancy when an admission is
+discharged, re-admitted, or moved to another ward. The AFTER DELETE trigger
+reduces occupancy for a deleted active admission. The AFTER triggers write
+audit rows for INSERT, UPDATE and DELETE operations.
+
+2. Multi-row INSERT and InnoDB behaviour
+The test inserts three admitted patients into a ward with capacity two.
+The first two rows can reserve beds, but the third row raises an error
+because the ward is full. Since admissions and wards use InnoDB, the
+multi-row INSERT statement is atomic: the entire statement is rolled back.
+Therefore neither of the first two admissions remains inserted, and the
+occupied_beds counter returns to its original value. Audit triggers also
+do not leave records for rows from the failed statement.
+
+This is a statement-level rollback. If the INSERT is inside an explicit
+transaction, the transaction generally remains active after the statement
+error; the application should decide whether to retry or issue ROLLBACK.
+
+3. Why use a trigger?
+A trigger enforces the rule automatically even when admissions are inserted
+or updated by different applications. It keeps the occupancy counter and
+audit history close to the data changes. The conditional UPDATE of the ward
+row serializes competing attempts to reserve the final bed.
+
+Production systems should still test deadlocks and retry transactions when
+necessary. If a transaction changes multiple wards, use a consistent ward
+locking order in application logic to reduce deadlock risk. Also ensure
+every path that creates or removes an admitted patient follows the same
+occupancy rules.
+
+4. When a CHECK constraint is better
+A CHECK constraint is better for a rule that depends only on values in the
+same row and does not require looking up or changing another table. For
+example, wards has CHECK (capacity > 0) and CHECK
+(occupied_beds >= 0 AND occupied_beds <= capacity). A CHECK constraint is
+simple, declarative and easy for the database to validate.
+
+A CHECK constraint alone cannot safely compare the number of admissions
+in another table with ward capacity. MySQL CHECK constraints cannot contain
+subqueries, so they cannot enforce this cross-table count directly.
+
+5. When a stored procedure is better
+A stored procedure is useful when admission must perform a larger,
+explicit workflow: lock a ward, check availability, create an admission,
+write related billing or bed-allocation records, and return a controlled
+result to the application. It can make the workflow easier to call and
+document. However, a procedure only protects the rule if users are
+prevented from bypassing it with direct table INSERT/UPDATE permissions.
+A trigger is more automatic for changes made through any permitted SQL
+path.
+
+6. Trigger limitations
+- Hidden logic: an INSERT or UPDATE can cause additional work that is not
+  visible in the original statement, making debugging harder.
+- Cascading effects: triggers can update other tables and cause extra
+  side effects, increasing complexity and lock contention.
+- MySQL triggers are row-level (FOR EACH ROW), not statement-level.
+  A multi-row statement invokes the trigger once for each affected row.
+- Triggers cannot start or commit a transaction. They execute as part of
+  the statement that fired them.
+- Trigger code cannot return a result set to the application. Errors can
+  be communicated using SIGNAL SQLSTATE '45000'.
+- Keep triggers short and predictable. Complex workflows, external
+  notifications and user interaction are usually better in application
+  code or stored procedures.
+
+7. JDBC application-layer testing
+A Java application can test the trigger by attempting an admission INSERT
+using a PreparedStatement. The database trigger runs automatically; Java
+does not call the trigger by name. For a full ward, MySQL returns an
+SQLException with SQLState 45000. The application should show a friendly
+message and must not report the admission as successful.
+
+Example JDBC code:
+
+Connection conn = DriverManager.getConnection(
+    "jdbc:mysql://localhost:3306/hospital_capacity_db",
+    "your_username",
+    "your_password"
+);
+
+String sql = "insert into admissions " +
+    "(admission_id, patient_name, ward_id, admission_date, status) " +
+    "values (?, ?, ?, ?, ?)";
+
+try (PreparedStatement ps = conn.prepareStatement(sql)) {
+    ps.setInt(1, 1301);
+    ps.setString(2, "sample patient");
+    ps.setInt(3, 1); // ward 1 is full in the sample data
+    ps.setDate(4, java.sql.Date.valueOf("2026-12-28"));
+    ps.setString(5, "admitted");
+
+    ps.executeUpdate();
+    System.out.println("Admission successful.");
+} catch (SQLException e) {
+    if ("45000".equals(e.getSQLState())) {
+        System.out.println("Admission could not be completed: "
+            + e.getMessage());
+    } else {
+        throw e;
+    }
+}
+
+For batch testing, add several admissions with addBatch() and executeBatch().
+If one row causes the trigger to signal an error, handle BatchUpdateException.
+With InnoDB, the failed multi-row SQL statement is rolled back. For a
+transaction containing multiple separate statements, call rollback() if
+the application needs all-or-nothing behaviour across the entire workflow.
+
+8. Trigger inspection query
+SELECT trigger_name, event_manipulation, event_object_table,
+       action_timing, action_statement
+FROM information_schema.triggers
+WHERE trigger_schema = 'hospital_capacity_db';
+
+Execution order
+---------------
+1. Run schema.sql.
+2. Run triggers.sql.
+3. Run test_evidence.sql.
+4. Read this note for the explanation and JDBC example.
+
+Evidence note
+-------------
+The test file includes statements expected to fail. Run the failing
+single-row and multi-row INSERT statements separately in MySQL Workbench.
+After each error, execute the verification SELECT statements to capture
+the unchanged ward occupancy and admission rows. Capture screenshots of
+the actual output for assignment evidence.
