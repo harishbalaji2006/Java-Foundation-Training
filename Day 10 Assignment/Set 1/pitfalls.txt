@@ -1,0 +1,12 @@
+Two major risks of using triggers
+1. Hidden logic
+
+Triggers execute automatically whenever a particular database event occurs. Developers may not immediately realize that an UPDATE statement also executes additional operations in the background.
+
+This can make debugging and maintenance difficult because the logic is not directly visible in the application code.
+
+2. Cascading effects
+
+A trigger may modify another table, which may cause additional database operations. Multiple triggers can make the overall execution difficult to understand.
+
+For example, updating a product price may automatically insert an audit record. If more triggers are added to other tables, the operations can become complicated and affect performance.
