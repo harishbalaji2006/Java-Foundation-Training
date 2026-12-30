@@ -1,0 +1,23 @@
+
+Technical & Syntax Restrictions
+
+• Row-level execution only. Triggers fire once for every affected row (FOR EACH ROW); MySQL does not support statement-level triggers that execute once per SQL statement.
+• No self-table modification. A trigger cannot update, insert into, or delete from the same table that invoked it (to prevent infinite recursion).
+• No transaction control. Statements like COMMIT, ROLLBACK, or START TRANSACTION are forbidden inside a trigger body.
+• No dynamic SQL. You cannot use PREPARE, EXECUTE, or DEALLOCATE PREPARE statements inside triggers.
+• No result sets or RETURN. Triggers cannot return values using RETURN or return result sets to the client (only SELECT ... INTO variables is permitted).
+• Limited target objects. Triggers can only be attached to permanent base tables—never to TEMPORARY tables, views, or system schemas (mysql, information_schema, performance_schema).
+• No DDL or table locking. Statements that modify schema structure (CREATE, ALTER, DROP) or lock tables (LOCK TABLES, UNLOCK TABLES) are disallowed.
+
+Activation & Execution Quirks
+
+• Ignored by foreign key cascades. If a row is updated or deleted automatically via ON DELETE CASCADE or ON UPDATE CASCADE, triggers on the child table will not fire.
+• Ignored by TRUNCATE and DROP. Triggers only respond to INSERT, UPDATE, and DELETE DML statements, meaning TRUNCATE TABLE or dropping partitions bypasses them completely.
+• No NDB API activation. Changes made directly through non-SQL APIs (such as the NDB Cluster API) do not activate triggers.
+• Generated column restrictions. You cannot modify or assign values to generated (virtual/stored) columns using NEW.col_name.
+
+Performance & Maintenance Drawbacks
+
+• Synchronous overhead. Because triggers run synchronously as part of the triggering statement, heavy trigger logic slows down write operations and increases server load under high-velocity traffic.
+• Hidden execution flow. Triggers execute silently in the database layer, making bugs, unexpected side effects, and cascading data changes harder to trace from application code.
+• Stale metadata caching. If a table's structure changes while a trigger is cached, the trigger may briefly execute against outdated metadata until reloaded.
